@@ -68,7 +68,7 @@ public:
         int minN = 100,
         int maxN = 3000,
         int step = 100,
-        int repeats = 5
+        int repeats = 10
     ) {
         ofstream out(outputPath);
 
@@ -80,22 +80,27 @@ public:
 
                 for (const AlgorithmInfo& algorithm : algorithms) {
                     for (int repeat = 1; repeat <= repeats; ++repeat) {
-                        vector<string> data = source;
-                        StringAlgorithms::SortMetrics metrics;
-
+                        vector<string> dataForTime = source;
                         auto start = chrono::high_resolution_clock::now();
-                        algorithm.sortFunction(data, &metrics);
+                        algorithm.sortFunction(dataForTime, nullptr);
                         auto finish = chrono::high_resolution_clock::now();
-
-                        long long microseconds = chrono::duration_cast<chrono::microseconds>(finish - start).count();
-
-                        if (!is_sorted(data.begin(), data.end())) {
+                        long long microseconds =
+                            chrono::duration_cast<chrono::microseconds>(finish - start).count();
+                        if (!is_sorted(dataForTime.begin(), dataForTime.end())) {
                             cerr << "ERROR: algorithm " << algorithm.name
-                                 << " failed on data_type=" << dataType
-                                 << ", n=" << n << '\n';
+                                << " failed on time run, data_type=" << dataType
+                                << ", n=" << n << '\n';
                             exit(1);
                         }
-
+                        vector<string> dataForMetrics = source;
+                        StringAlgorithms::SortMetrics metrics;
+                        algorithm.sortFunction(dataForMetrics, &metrics);
+                        if (!is_sorted(dataForMetrics.begin(), dataForMetrics.end())) {
+                            cerr << "ERROR: algorithm " << algorithm.name
+                                << " failed on metrics run, data_type=" << dataType
+                                << ", n=" << n << '\n';
+                            exit(1);
+                        }
                         out << csvEscape(algorithm.name) << ','
                             << csvEscape(dataType) << ','
                             << n << ','
